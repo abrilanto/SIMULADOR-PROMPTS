@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lienzo de Prompts — Diálogos con la IA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;500&family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --amber:        #C8621A;
+      --amber-light:  #E8856A;
+      --amber-pale:   #FDF3EC;
+      --amber-dark:   #8B3E0A;
+      --cream:        #FDFBF8;
+      --parchment:    #FBF6EF;
+      --surface:      #FFFFFF;
+      --bark:         #1E1008;
+      --bark-mid:     #4A2E14;
+      --bark-soft:    #9C7558;
+      --border:       rgba(44,26,14,0.10);
+      --border-md:    rgba(44,26,14,0.18);
+      --shadow-warm:  0 1px 4px rgba(200,98,26,0.08);
+      --font-display: 'Playfair Display', Georgia, serif;
+      --font-body:    'Inter', system-ui, sans-serif;
+      --font-mono:    'JetBrains Mono', 'Consolas', monospace;
+      --radius-sm:    6px;
+      --radius-md:    10px;
+      --radius-lg:    14px;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --amber:        #E8855A;
+        --amber-light:  #F0A882;
+        --amber-pale:   #2A1A0E;
+        --amber-dark:   #F0A882;
+        --cream:        #161008;
+        --parchment:    #1E1208;
+        --surface:      #1A1008;
+        --bark:         #F0E8DE;
+        --bark-mid:     #C8B89E;
+        --bark-soft:    #8C7A68;
+        --border:       rgba(240,232,222,0.10);
+        --border-md:    rgba(240,232,222,0.18);
+      }
+    }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--cream);
+      color: var(--bark);
+      min-height: 100vh;
+      padding: 0 0 5rem;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* ── Barra superior ── */
+    .top-bar {
+      height: 4px;
+      background: linear-gradient(90deg, var(--amber-dark) 0%, var(--amber) 50%, var(--amber-light) 100%);
+    }
+
+    /* ── Header ── */
+    .site-header {
+      background: var(--surface);
+      border-bottom: 0.5px solid var(--border);
+      padding: 2rem 2.5rem 1.75rem;
+    }
+
+    .header-inner {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .eyebrow {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      color: var(--amber);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .eyebrow::before {
+      content: '';
+      display: inline-block;
+      width: 18px;
+      height: 1.5px;
+      background: var(--amber);
+    }
+
+    .site-header h1 {
+      font-family: var(--font-display);
+      font-size: 36px;
+      font-weight: 400;
+      color: var(--bark);
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      margin-bottom: 10px;
+    }
+
+    .site-header p {
+      font-size: 15.5px;
+      color: var(--bark-mid);
+      line-height: 1.7;
+      max-width: 580px;
+    }
+
+    /* ── Contenedor principal ── */
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+      padding: 2rem 2.5rem 0;
+    }
+
+    @media (max-width: 600px) {
+      .site-header { padding: 1.5rem 1.25rem 1.25rem; }
+      .container   { padding: 1.5rem 1.25rem 0; }
+    }
+
+    /* ── Selector de tipo ── */
+    .section-label {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 500;
+      letter-spacing: .10em;
+      text-transform: uppercase;
+      color: var(--bark-soft);
+      margin-bottom: 12px;
+    }
+
+    .tipo-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 2rem;
+    }
+
+    .tipo-btn {
+      font-family: var(--font-body);
+      font-size: 14px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: var(--radius-sm);
+      border: 0.5px solid var(--border-md);
+      background: var(--surface);
+      color: var(--bark-mid);
+      cursor: pointer;
+      transition: all .18s ease;
+      border-left: 3px solid transparent;
+      position: relative;
+    }
+
+    .tipo-btn:hover {
+      border-left-color: var(--amber-light);
+      color: var(--amber);
+      background: var(--amber-pale);
+    }
+
+    .tipo-btn.active {
+      border-left-color: var(--amber);
+      background: var(--amber-pale);
+      color: var(--amber-dark);
+      border-color: rgba(200,98,26,0.25);
+      border-left-color: var(--amber);
+    }
+
+    /* ── Grid de campos ── */
+    .canvas-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 640px) {
+      .canvas-grid { grid-template-columns: 1fr; }
+    }
+    @media (min-width: 641px) and (max-width: 840px) {
+      .canvas-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    .field {
+      background: var(--surface);
+      border: 0.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .18s, box-shadow .18s;
+    }
+
+    .field:focus-within {
+      border-color: rgba(200,98,26,0.30);
+      box-shadow: 0 0 0 3px rgba(200,98,26,0.07);
+    }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 10.5px;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: .07em;
+      color: var(--bark-soft);
+      margin-bottom: 10px;
+      font-family: var(--font-mono);
+    }
+
+    .field-label i {
+      font-size: 14px;
+      color: var(--amber);
+    }
+
+    .field textarea {
+      flex: 1;
+      width: 100%;
+      border: none;
+      background: transparent;
+      font-size: 14.5px;
+      color: var(--bark);
+      font-family: var(--font-body);
+      resize: none;
+      outline: none;
+      line-height: 1.7;
+      min-height: 76px;
+    }
+
+    .field textarea::placeholder {
+      color: var(--bark-soft);
+      opacity: .55;
+      font-style: italic;
+      font-size: 13.5px;
+    }
+
+    /* ── Divisor ── */
+    .divider {
+      height: 0.5px;
+      background: var(--border);
+      margin: 1.75rem 0 1.5rem;
+    }
+
+    /* ── Acciones ── */
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: 1.5rem 0;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 10px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: var(--font-body);
+      border-radius: var(--radius-md);
+      border: 0.5px solid var(--border-md);
+      background: var(--surface);
+      color: var(--bark-mid);
+      cursor: pointer;
+      transition: all .18s ease;
+    }
+
+    .btn:hover {
+      background: var(--parchment);
+      color: var(--bark);
+    }
+
+    .btn:active { transform: scale(.98); }
+
+    .btn i { font-size: 16px; }
+
+    .btn-primary {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+      box-shadow: 0 2px 8px rgba(200,98,26,0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--amber-dark);
+      border-color: var(--amber-dark);
+      color: #fff;
+      box-shadow: 0 3px 12px rgba(200,98,26,0.35);
+    }
+
+    /* ── Resultado ── */
+    .result-wrap {
+      background: var(--parchment);
+      border: 0.5px solid var(--border);
+      border-left: 3px solid var(--amber);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      min-height: 100px;
+      position: relative;
+    }
+
+    #result-empty {
+      font-size: 14.5px;
+      color: var(--bark-soft);
+      font-style: italic;
+      opacity: .65;
+      line-height: 1.6;
+    }
+
+    #result-text {
+      display: none;
+      font-size: 14px;
+      font-family: var(--font-mono);
+      color: var(--bark);
+      white-space: pre-wrap;
+      line-height: 1.85;
+      letter-spacing: .01em;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-height: 38px;
+    }
+
+    #btn-copy { display: none; }
+
+    .badge-ok {
+      display: none;
+      font-size: 13px;
+      color: #2D7A4F;
+      align-items: center;
+      gap: 5px;
+      font-weight: 500;
+    }
+
+    .badge-ok i { font-size: 15px; }
+
+    /* ── Chip de tipo en resultado ── */
+    .result-tipo {
+      display: none;
+      position: absolute;
+      top: -1px;
+      right: 16px;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      background: var(--amber);
+      color: #fff;
+      padding: 3px 10px;
+      border-radius: 0 0 var(--radius-sm) var(--radius-sm);
+    }
+
+    /* ── Footer ── */
+    .site-footer {
+      max-width: 860px;
+      margin: 3rem auto 0;
+      padding: 1.25rem 2.5rem;
+      border-top: 0.5px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--bark-soft);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    @media (max-width: 600px) {
+      .site-footer { padding: 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="top-bar"></div>
+
+<header class="site-header">
+  <div class="header-inner">
+    <p class="eyebrow">Diálogos con la IA · Simulador 1</p>
+    <h1>Lienzo de prompts</h1>
+    <p>Completá los seis casilleros, elegí el tipo de prompt y generá tu instrucción ensamblada lista para copiar en cualquier IA.</p>
+  </div>
+</header>
+
+<main class="container">
+
+  <p class="section-label" style="margin-top:1.75rem">Tipo de prompt</p>
+  <div class="tipo-row">
+    <button class="tipo-btn active" data-tipo="zero-shot">Zero-shot</button>
+    <button class="tipo-btn" data-tipo="few-shot">Few-shot</button>
+    <button class="tipo-btn" data-tipo="chain-of-thought">Chain-of-thought</button>
+    <button class="tipo-btn" data-tipo="role prompting">Role prompting</button>
+    <button class="tipo-btn" data-tipo="conversacional">Conversacional</button>
+  </div>
+
+  <div class="canvas-grid">
+    <div class="field">
+      <div class="field-label"><i class="ti ti-bulb" aria-hidden="true"></i> Objetivo</div>
+      <textarea id="objetivo" rows="4" placeholder="¿Qué quiero lograr con esta consulta?"></textarea>
+    </div>
+    <div class="field">
+      <div class="field-label"><i class="ti ti-book" aria-hidden="true"></i> Contexto</div>
+      <textarea id="contexto" rows="4" placeholder="Materia, nivel educativo, situación, datos relevantes…"></textarea>
+    </div>
+    <div class="field">
+      <div class="field-label"><i class="ti ti-user" aria-hidden="true"></i> Rol</div>
+      <textarea id="rol" rows="4" placeholder="¿Qué identidad asumirá la IA?"></textarea>
+    </div>
+  </div>
+
+  <div class="canvas-grid">
+    <div class="field">
+      <div class="field-label"><i class="ti ti-users" aria-hidden="true"></i> Audiencia</div>
+      <textarea id="audiencia" rows="4" placeholder="¿A quién va dirigida la respuesta?"></textarea>
+    </div>
+    <div class="field">
+      <div class="field-label"><i class="ti ti-layout" aria-hidden="true"></i> Formato</div>
+      <textarea id="formato" rows="4" placeholder="Lista, párrafos, tabla, extensión, tono…"></textarea>
+    </div>
+    <div class="field">
+      <div class="field-label"><i class="ti ti-adjustments" aria-hidden="true"></i> Instrucciones</div>
+      <textarea id="instrucciones" rows="4" placeholder="Restricciones, qué evitar, pasos específicos…"></textarea>
+    </div>
+  </div>
+
+  <div class="actions-row">
+    <button class="btn btn-primary" onclick="ensamblar()">
+      <i class="ti ti-wand" aria-hidden="true"></i> Ensamblar prompt
+    </button>
+    <button class="btn" onclick="limpiar()">
+      <i class="ti ti-refresh" aria-hidden="true"></i> Limpiar
+    </button>
+  </div>
+
+  <div class="divider"></div>
+
+  <p class="section-label">Prompt ensamblado</p>
+  <div class="result-wrap">
+    <span class="result-tipo" id="result-tipo"></span>
+    <p id="result-empty">El prompt ensamblado aparecerá aquí una vez que completes los campos y presiones "Ensamblar".</p>
+    <pre id="result-text"></pre>
+  </div>
+
+  <div class="copy-row">
+    <button class="btn" id="btn-copy" onclick="copiar()">
+      <i class="ti ti-copy" aria-hidden="true"></i> Copiar prompt
+    </button>
+    <span class="badge-ok" id="badge-ok">
+      <i class="ti ti-circle-check" aria-hidden="true"></i> ¡Copiado!
+    </span>
+  </div>
+
+</main>
+
+<footer class="site-footer">
+  <span>Diálogos con la IA · Antonio Alvarez Abril</span>
+  <span>Brain Motion Project</span>
+</footer>
+
+<script>
+  let tipoSeleccionado = 'zero-shot';
+
+  document.querySelectorAll('.tipo-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      tipoSeleccionado = btn.dataset.tipo;
+    });
+  });
+
+  function val(id) { return document.getElementById(id).value.trim(); }
+
+  function ensamblar() {
+    const objetivo      = val('objetivo');
+    const contexto      = val('contexto');
+    const rol           = val('rol');
+    const audiencia     = val('audiencia');
+    const formato       = val('formato');
+    const instrucciones = val('instrucciones');
+
+    if (!objetivo && !contexto && !rol) {
+      alert('Completá al menos el Objetivo, el Contexto o el Rol para ensamblar el prompt.');
+      return;
+    }
+
+    let prompt = '';
+
+    if (tipoSeleccionado === 'zero-shot') {
+      const partes = [];
+      if (contexto)      partes.push(`Contexto: ${contexto}`);
+      if (audiencia)     partes.push(`Audiencia: ${audiencia}`);
+      if (objetivo)      partes.push(objetivo);
+      if (formato)       partes.push(`Respondé ${formato}.`);
+      if (instrucciones) partes.push(instrucciones);
+      prompt = partes.join('\n\n');
+    }
+
+    else if (tipoSeleccionado === 'few-shot') {
+      const partes = [];
+      if (contexto)  partes.push(`Contexto: ${contexto}`);
+      if (audiencia) partes.push(`Audiencia: ${audiencia}`);
+      if (objetivo)  partes.push(`Tarea: ${objetivo}`);
+      if (formato)   partes.push(`Formato esperado: ${formato}`);
+      if (instrucciones) partes.push(`Restricciones: ${instrucciones}`);
+      partes.push(
+        `A continuación te doy ejemplos del resultado esperado:\n\n` +
+        `Ejemplo 1:\nEntrada: [escribí aquí tu primer caso de entrada]\nSalida: [escribí aquí la respuesta ideal]\n\n` +
+        `Ejemplo 2:\nEntrada: [escribí aquí tu segundo caso de entrada]\nSalida: [escribí aquí la respuesta ideal]\n\n` +
+        `Ahora resolvé este caso:\nEntrada: [escribí aquí la consulta real]`
+      );
+      prompt = partes.join('\n\n');
+    }
+
+    else if (tipoSeleccionado === 'chain-of-thought') {
+      const partes = [];
+      if (contexto)  partes.push(`Contexto: ${contexto}`);
+      if (audiencia) partes.push(`La respuesta va dirigida a: ${audiencia}.`);
+      if (objetivo)  partes.push(`Tarea: ${objetivo}`);
+      partes.push(
+        `Antes de dar la respuesta final, pensá en voz alta siguiendo estos pasos:\n` +
+        `1. Identificá los elementos clave del problema.\n` +
+        `2. Analizá cada elemento por separado.\n` +
+        `3. Establecé las relaciones o conclusiones parciales.\n` +
+        `4. Formulá la respuesta final basándote en ese razonamiento.`
+      );
+      if (formato)       partes.push(`Formato final de la respuesta: ${formato}`);
+      if (instrucciones) partes.push(`Consideraciones adicionales: ${instrucciones}`);
+      prompt = partes.join('\n\n');
+    }
+
+    else if (tipoSeleccionado === 'role prompting') {
+      const partes = [];
+      if (rol) {
+        partes.push(`Asumí el siguiente rol y mantenerlo durante toda la respuesta:\n${rol}`);
+      }
+      if (contexto)  partes.push(`Situación: ${contexto}`);
+      if (audiencia) partes.push(`Te estás dirigiendo a: ${audiencia}.`);
+      if (objetivo)  partes.push(`Desde ese rol, tu tarea es: ${objetivo}`);
+      if (formato)   partes.push(`Estructura tu respuesta ${formato}.`);
+      if (instrucciones) partes.push(`Tené en cuenta: ${instrucciones}`);
+      prompt = partes.join('\n\n');
+    }
+
+    else if (tipoSeleccionado === 'conversacional') {
+      const partes = [];
+      if (rol)       partes.push(`Para esta conversación actuás como: ${rol}`);
+      if (contexto)  partes.push(`Te cuento el contexto: ${contexto}`);
+      if (audiencia) partes.push(`Hablo en nombre de / para: ${audiencia}.`);
+      if (objetivo)  partes.push(`Lo que me gustaría trabajar con vos es: ${objetivo}`);
+      if (formato)   partes.push(`Preferí respuestas ${formato}.`);
+      if (instrucciones) partes.push(`Tené presente: ${instrucciones}`);
+      partes.push(`Si necesitás más información para ayudarme mejor, preguntame antes de responder.`);
+      prompt = partes.join('\n\n');
+    }
+
+    document.getElementById('result-empty').style.display = 'none';
+    const rt = document.getElementById('result-text');
+    rt.style.display = 'block';
+    rt.textContent = prompt;
+    document.getElementById('btn-copy').style.display = 'inline-flex';
+    document.getElementById('badge-ok').style.display = 'none';
+
+    const chip = document.getElementById('result-tipo');
+    chip.textContent = tipoSeleccionado;
+    chip.style.display = 'block';
+  }
+
+  function copiar() {
+    const texto = document.getElementById('result-text').textContent;
+    if (!texto) return;
+    navigator.clipboard.writeText(texto).then(() => {
+      const badge = document.getElementById('badge-ok');
+      badge.style.display = 'inline-flex';
+      setTimeout(() => { badge.style.display = 'none'; }, 2200);
+    });
+  }
+
+  function limpiar() {
+    ['objetivo','contexto','rol','audiencia','formato','instrucciones'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+    document.getElementById('result-empty').style.display = 'block';
+    document.getElementById('result-text').style.display = 'none';
+    document.getElementById('result-text').textContent = '';
+    document.getElementById('btn-copy').style.display = 'none';
+    document.getElementById('badge-ok').style.display = 'none';
+    document.getElementById('result-tipo').style.display = 'none';
+    document.querySelectorAll('.tipo-btn').forEach(b => b.classList.remove('active'));
+    document.querySelector('[data-tipo="zero-shot"]').classList.add('active');
+    tipoSeleccionado = 'zero-shot';
+  }
+</script>
+
+</body>
+</html>
